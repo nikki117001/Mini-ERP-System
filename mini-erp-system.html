@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Mini ERP System</title>
+
+<style>
+
+body{
+font-family: Arial;
+background:#f5f5f5;
+margin:0;
+}
+
+.login{
+width:300px;
+margin:auto;
+margin-top:100px;
+background:white;
+padding:20px;
+box-shadow:0 0 10px gray;
+}
+
+.container{
+display:flex;
+}
+
+.sidebar{
+width:200px;
+background:#2c3e50;
+height:100vh;
+color:white;
+padding:10px;
+}
+
+.sidebar h3{
+text-align:center;
+}
+
+.sidebar button{
+width:100%;
+margin-top:10px;
+padding:10px;
+background:#34495e;
+color:white;
+border:none;
+}
+
+.sidebar button:hover{
+background:#1abc9c;
+}
+
+.content{
+flex:1;
+padding:20px;
+}
+
+input{
+width:100%;
+padding:8px;
+margin-top:5px;
+}
+
+button{
+padding:8px;
+margin-top:5px;
+}
+
+table{
+width:100%;
+margin-top:10px;
+border-collapse:collapse;
+}
+
+table, th, td{
+border:1px solid gray;
+padding:8px;
+text-align:center;
+}
+
+#erpPage{
+display:none;
+}
+
+.section{
+display:none;
+}
+
+.logout{
+background:red;
+color:white;
+width:100%;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="login" id="loginPage">
+
+<h2>ERP Login</h2>
+
+<input type="text" id="username" placeholder="Username">
+<input type="password" id="password" placeholder="Password">
+
+<button onclick="login()">Login</button>
+
+</div>
+
+<div id="erpPage">
+
+<div class="container">
+
+<div class="sidebar">
+
+<h3>Mini ERP</h3>
+
+<button onclick="show('dashboard')">Dashboard</button>
+<button onclick="show('item')">Item Master</button>
+<button onclick="show('vendor')">Vendor Master</button>
+<button onclick="show('purchase')">Purchase</button>
+
+<button class="logout" onclick="logout()">Logout</button>
+
+</div>
+
+<div class="content">
+
+<div id="dashboard" class="section">
+
+<h2>Dashboard</h2>
+
+<p>Total Items: <span id="totalItems">0</span></p>
+<p>Total Vendors: <span id="totalVendors">0</span></p>
+
+</div>
+
+<div id="item" class="section">
+
+<h2>Item Master</h2>
+
+<input id="code" placeholder="Item Code">
+<input id="name" placeholder="Item Name">
+<input id="qty" placeholder="Quantity">
+
+<button onclick="addItem()">Add Item</button>
+
+<table>
+
+<tr>
+<th>Code</th>
+<th>Name</th>
+<th>Qty</th>
+<th>Action</th>
+</tr>
+
+<tbody id="itemTable"></tbody>
+
+</table>
+
+</div>
+
+<div id="vendor" class="section">
+
+<h2>Vendor Master</h2>
+
+<input id="vendorId" placeholder="Vendor ID">
+<input id="vendorName" placeholder="Vendor Name">
+
+<button onclick="addVendor()">Add Vendor</button>
+
+<table>
+
+<tr>
+<th>ID</th>
+<th>Name</th>
+<th>Action</th>
+</tr>
+
+<tbody id="vendorTable"></tbody>
+
+</table>
+
+</div>
+
+<div id="purchase" class="section">
+
+<h2>Purchase</h2>
+
+<input id="purchaseCode" placeholder="Item Code">
+<input id="purchaseQty" placeholder="Quantity">
+
+<button onclick="purchase()">Purchase</button>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+let items=[]
+let vendors=[]
+
+function login(){
+
+let user=document.getElementById("username").value
+let pass=document.getElementById("password").value
+
+if(user=="admin" && pass=="admin"){
+
+document.getElementById("loginPage").style.display="none"
+document.getElementById("erpPage").style.display="block"
+
+show("dashboard")
+
+}else{
+alert("Invalid login")
+}
+
+}
+
+function logout(){
+
+document.getElementById("erpPage").style.display="none"
+document.getElementById("loginPage").style.display="block"
+
+}
+
+function show(id){
+
+document.querySelectorAll(".section").forEach(s=>s.style.display="none")
+
+document.getElementById(id).style.display="block"
+
+}
+
+function addItem(){
+
+let code=document.getElementById("code").value
+let name=document.getElementById("name").value
+let qty=document.getElementById("qty").value
+
+items.push({code,name,qty})
+
+displayItems()
+
+}
+
+function displayItems(){
+
+let output=""
+
+items.forEach((item,index)=>{
+
+output+=`
+<tr>
+<td>${item.code}</td>
+<td>${item.name}</td>
+<td>${item.qty}</td>
+<td><button onclick="deleteItem(${index})">Delete</button></td>
+</tr>
+`
+
+})
+
+document.getElementById("itemTable").innerHTML=output
+
+document.getElementById("totalItems").innerText=items.length
+
+}
+
+function deleteItem(index){
+
+items.splice(index,1)
+displayItems()
+
+}
+
+function addVendor(){
+
+let id=document.getElementById("vendorId").value
+let name=document.getElementById("vendorName").value
+
+vendors.push({id,name})
+
+displayVendors()
+
+}
+
+function displayVendors(){
+
+let output=""
+
+vendors.forEach((v,index)=>{
+
+output+=`
+<tr>
+<td>${v.id}</td>
+<td>${v.name}</td>
+<td><button onclick="deleteVendor(${index})">Delete</button></td>
+</tr>
+`
+
+})
+
+document.getElementById("vendorTable").innerHTML=output
+
+document.getElementById("totalVendors").innerText=vendors.length
+
+}
+
+function deleteVendor(index){
+
+vendors.splice(index,1)
+displayVendors()
+
+}
+
+function purchase(){
+
+let code=document.getElementById("purchaseCode").value
+let qty=document.getElementById("purchaseQty").value
+
+items.forEach(item=>{
+
+if(item.code==code){
+
+item.qty=parseInt(item.qty)+parseInt(qty)
+
+}
+
+})
+
+displayItems()
+
+}
+
+</script>
+
+</body>
+</html>
